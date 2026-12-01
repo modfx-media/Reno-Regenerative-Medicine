@@ -64,6 +64,7 @@ const SERVICE_SLUGS = [
   "/trigger-point-injections/",
   "/physical-therapy/",
   "/chiropractic-care/",
+  "/massage-therapy/",
   "/spinal-decompression/",
   "/nutritional-ivs/",
   "/bioidentical-hormone-optimization-therapy/",

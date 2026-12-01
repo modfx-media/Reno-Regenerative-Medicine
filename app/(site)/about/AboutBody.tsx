@@ -270,6 +270,7 @@ function ServicesOverviewSection() {
   const SHOW: string[] = [
     "joint-injections",
     "chiropractic-care",
+    "massage-therapy",
     "spinal-decompression",
     "nutritional-ivs",
     "bioidentical-hormone-optimization-therapy",

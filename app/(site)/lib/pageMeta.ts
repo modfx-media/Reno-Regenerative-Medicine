@@ -235,6 +235,13 @@ export const PAGES: PageMeta[] = [
     priority: 0.9,
   },
   {
+    slug: "/massage-therapy/",
+    title: "Wellness Massage Therapy in Reno, NV",
+    description:
+      "Book a 30- or 60-minute wellness massage at Reno Regenerative Medicine in Reno, NV. Call the office to schedule — massage is not booked online.",
+    priority: 0.9,
+  },
+  {
     slug: "/chiropractic-care/",
     title: "Restore Proper Alignment With a Chiropractor in Reno, NV",
     description:

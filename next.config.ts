@@ -79,6 +79,8 @@ const nextConfig: NextConfig = {
       { source: "/gainswave/", destination: "/ed-shockwave-therapy/", permanent: true },
       { source: "/services/chiropractic-care", destination: "/chiropractic-care/", permanent: true },
       { source: "/services/chiropractic-care/", destination: "/chiropractic-care/", permanent: true },
+      { source: "/services/massage-therapy", destination: "/massage-therapy/", permanent: true },
+      { source: "/services/massage-therapy/", destination: "/massage-therapy/", permanent: true },
 
       // --- Blog post slug aliases (old WP slugs → new shortened slugs) ---
       {

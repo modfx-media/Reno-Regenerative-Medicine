@@ -21,6 +21,7 @@ const SERVICE_ORDER: { slug: string; label: string }[] = [
   { slug: "trigger-point-injections", label: "Trigger Point Injections" },
   { slug: "physical-therapy", label: "Therapeutic Exercise" },
   { slug: "chiropractic-care", label: "Chiropractic Care" },
+  { slug: "massage-therapy", label: "Massage Therapy" },
   { slug: "nutritional-ivs", label: "Nutritional IV\u2019s" },
   { slug: "bioidentical-hormone-optimization-therapy", label: "Bioidentical Hormones" },
   { slug: "spinal-decompression", label: "Spinal Decompression" },
@@ -117,7 +118,7 @@ function IntroSplit() {
               {/* Floating accent card */}
               <div className="absolute -bottom-8 -left-6 hidden rounded-2xl bg-white p-5 shadow-[0_30px_60px_-30px_rgba(10,18,13,0.35)] ring-1 ring-[#e8e4d9] sm:block">
                 <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-[#3d7a52]">
-                  Nine Services
+                  Ten Services
                 </p>
                 <p className="mt-1 font-serif-display text-[22px] leading-tight text-[#0a120d]">
                   One personalized plan

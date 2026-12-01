@@ -74,6 +74,14 @@ const tiles: Tile[] = [
     image: "/images/services/trigger-point.jpg",
     span: "lg:col-span-3",
   },
+  {
+    href: "/massage-therapy/",
+    title: "Massage Therapy",
+    blurb: "Wellness massage in 30- or 60-minute sessions. Call the office to book.",
+    image: "/images/services/chiropractic-care.jpg",
+    span: "lg:col-span-12",
+    badge: "Call to book",
+  },
 ];
 
 export default function ServicesBento() {

@@ -180,6 +180,8 @@ function deriveBodyLocation(slug: ServiceSlug): string | undefined {
       return "Knee";
     case "physical-therapy":
       return "Musculoskeletal system";
+    case "massage-therapy":
+      return "Muscles and soft tissue";
     default:
       return undefined;
   }

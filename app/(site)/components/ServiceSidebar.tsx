@@ -15,7 +15,13 @@ const HOURS: { day: string; hours: string }[] = [
   { day: "Sunday", hours: "Closed" },
 ];
 
-export default function ServiceSidebar() {
+export default function ServiceSidebar({
+  intent = "appointment",
+}: {
+  intent?: "appointment" | "call";
+}) {
+  const callOnly = intent === "call";
+
   return (
     <motion.aside
       initial={{ opacity: 0, y: 24 }}
@@ -31,25 +37,29 @@ export default function ServiceSidebar() {
           Get Started
         </span>
         <h3 className="mt-3 font-serif-display text-[26px] leading-tight">
-          Request an Appointment
+          {callOnly ? "Call to Book" : "Request an Appointment"}
         </h3>
         <p className="mt-3 text-[14.5px] leading-[1.6] text-white/75">
-          Talk with our team about whether this treatment is right for you.
+          {callOnly
+            ? "Wellness massage is scheduled by phone. Ask for a 30- or 60-minute session."
+            : "Talk with our team about whether this treatment is right for you."}
         </p>
 
-        <Link
-          href="/contact/"
-          className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#c6b180] px-5 py-3.5 text-[12px] font-semibold uppercase tracking-[0.2em] text-[#0a120d] transition-colors hover:bg-[#f3d99a]"
-        >
-          Request Appointment
-          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden>
-            <path d="M5 12h14M13 6l6 6-6 6" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-        </Link>
+        {!callOnly && (
+          <Link
+            href="/contact/"
+            className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#c6b180] px-5 py-3.5 text-[12px] font-semibold uppercase tracking-[0.2em] text-[#0a120d] transition-colors hover:bg-[#f3d99a]"
+          >
+            Request Appointment
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden>
+              <path d="M5 12h14M13 6l6 6-6 6" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </Link>
+        )}
 
         <a
           href="tel:+17756839026"
-          className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-full border border-white/25 px-5 py-3.5 text-[13px] font-semibold tracking-wide text-white transition-colors hover:border-[#f3d99a] hover:text-[#f3d99a]"
+          className={`${callOnly ? "mt-6 bg-[#c6b180] text-[#0a120d] hover:bg-[#f3d99a]" : "mt-3 border border-white/25 text-white hover:border-[#f3d99a] hover:text-[#f3d99a]"} inline-flex w-full items-center justify-center gap-2 rounded-full px-5 py-3.5 text-[13px] font-semibold tracking-wide transition-colors`}
         >
           <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
             <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.86 19.86 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.86 19.86 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.37 1.9.72 2.79a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.29-1.29a2 2 0 0 1 2.11-.45c.89.35 1.83.59 2.79.72A2 2 0 0 1 22 16.92Z" strokeLinecap="round" strokeLinejoin="round" />

@@ -9,6 +9,7 @@ const SERVICES = [
   { name: "Trigger Point Injections", cat: "Pain Relief", desc: "Release knotted muscle tissue and ease chronic muscle tension.", href: "/trigger-point-injections/" },
   { name: "Therapeutic Exercise", cat: "Movement", desc: "Guided exercise programs to restore strength and mobility.", href: "/physical-therapy/" },
   { name: "Chiropractic Care", cat: "Hands-On", desc: "Adjustments that improve alignment and relieve nerve pressure.", href: "/chiropractic-care/" },
+  { name: "Massage Therapy", cat: "Wellness", desc: "30- or 60-minute wellness massage. Call the office to book.", href: "/massage-therapy/" },
   { name: "Nutritional IV's", cat: "Wellness", desc: "Vitamin and nutrient infusions to support energy and recovery.", href: "/nutritional-ivs/" },
   { name: "Bioidentical Hormones", cat: "Hormone Health", desc: "Personalized hormone therapy to restore balance and vitality.", href: "/bioidentical-hormone-optimization-therapy/" },
   { name: "Spinal Decompression", cat: "Back", desc: "Non-surgical relief for disc-related back and neck pain.", href: "/spinal-decompression/" },

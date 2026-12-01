@@ -7,6 +7,7 @@ const ITEMS = [
   "Trigger Point Injections",
   "Therapeutic Exercise",
   "Chiropractic Care",
+  "Massage Therapy",
   "Nutritional IV's",
   "Bioidentical Hormones",
   "Spinal Decompression",

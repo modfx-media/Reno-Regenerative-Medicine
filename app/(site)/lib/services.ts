@@ -22,7 +22,8 @@ export type ServiceSlug =
   | "bioidentical-hormone-optimization-therapy"
   | "ed-shockwave-therapy"
   | "knee-decompression"
-  | "physical-therapy";
+  | "physical-therapy"
+  | "massage-therapy";
 
 export type ServiceData = {
   slug: ServiceSlug;
@@ -503,6 +504,50 @@ export const SERVICES: ServiceData[] = [
       { title: "Post-injury & post-procedure recovery", body: "Reclaim full motion and confidence safely." },
       { title: "Patients with a desk job", body: "Counter posture, stiffness, and tension that build up week after week." },
       { title: "Active adults staying out of the OR", body: "Strength training that protects every joint long term." },
+    ],
+  },
+  /* ------------------------------------------------------------------ */
+  {
+    slug: "massage-therapy",
+    href: "/massage-therapy/",
+    name: "Massage Therapy",
+    label: "Wellness Massage",
+    short:
+      "Wellness massage in 30- or 60-minute sessions. Call the office to book — there is no online scheduling link.",
+    title: "Wellness Massage Therapy in Reno, NV",
+    description:
+      "Book a 30- or 60-minute wellness massage at Reno Regenerative Medicine in Reno, NV. Call the office to schedule — massage is not booked online.",
+    image: "/images/services/chiropractic-care.jpg",
+    sections: [
+      {
+        heading: "Wellness massage",
+        paragraphs: [
+          "Wellness massage is hands-on care for people who want to ease muscle tension, unwind, and feel more comfortable moving through the day. It is offered alongside the rest of our integrative services in Reno.",
+        ],
+      },
+      {
+        heading: "30 or 60 minutes",
+        paragraphs: [
+          "You can book a 30-minute session or a 60-minute session. A half hour is a shorter visit. A full hour gives more time for a whole-body wellness massage.",
+        ],
+      },
+      {
+        heading: "How to book",
+        paragraphs: [
+          "Massage is scheduled by phone. We do not have an online scheduling link for this service. Call (775) 683-9026 and tell our team whether you would like 30 minutes or 60 minutes.",
+        ],
+      },
+    ],
+    howItWorks: [
+      { n: "01", title: "Call the office", body: "Reach us at (775) 683-9026. Massage appointments are not booked through an online scheduler." },
+      { n: "02", title: "Choose 30 or 60 minutes", body: "Tell us which session length you want, and we will find a time that works." },
+      { n: "03", title: "Come in for your massage", body: "Arrive for your wellness massage and let us know where you are holding tension." },
+    ],
+    whoIsThisFor: [
+      { title: "Everyday muscle tension", body: "A wellness massage for tightness from work, travel, or training." },
+      { title: "A shorter or longer visit", body: "Pick 30 minutes or 60 minutes when you call." },
+      { title: "People who want to relax", body: "Quiet, hands-on time focused on how you feel." },
+      { title: "Patients already in our care", body: "Massage can sit alongside your other visits at the clinic." },
     ],
   },
 ];

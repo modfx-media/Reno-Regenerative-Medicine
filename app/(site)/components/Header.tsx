@@ -44,6 +44,7 @@ const NAV: NavItem[] = [
       { label: "Bioidentical Hormones", href: "/bioidentical-hormone-optimization-therapy/" },
       { label: "ED Shockwave Therapy", href: "/ed-shockwave-therapy/" },
       { label: "Chiropractic Care", href: "/chiropractic-care/" },
+      { label: "Massage Therapy", href: "/massage-therapy/" },
       { label: "Knee Decompression", href: "/services/knee-decompression/" },
     ],
   },

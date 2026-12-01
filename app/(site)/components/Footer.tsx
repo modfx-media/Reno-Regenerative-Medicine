@@ -7,6 +7,7 @@ const SERVICES = [
   { label: "Physical Therapy", href: "/physical-therapy/" },
   { label: "Spinal Decompression", href: "/spinal-decompression/" },
   { label: "Chiropractic Care", href: "/chiropractic-care/" },
+  { label: "Massage Therapy", href: "/massage-therapy/" },
   { label: "Nutritional IV's", href: "/nutritional-ivs/" },
   { label: "Bioidentical Hormones", href: "/bioidentical-hormone-optimization-therapy/" },
   { label: "ED Shockwave Therapy", href: "/ed-shockwave-therapy/" },
