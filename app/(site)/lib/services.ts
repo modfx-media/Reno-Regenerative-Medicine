@@ -517,7 +517,7 @@ export const SERVICES: ServiceData[] = [
     title: "Wellness Massage Therapy in Reno, NV",
     description:
       "Book a 30- or 60-minute wellness massage at Reno Regenerative Medicine in Reno, NV. Call the office to schedule — massage is not booked online.",
-    image: "/images/services/chiropractic-care.jpg",
+    image: "/images/images.jpeg",
     sections: [
       {
         heading: "Wellness massage",

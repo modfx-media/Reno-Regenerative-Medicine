@@ -97,7 +97,6 @@ export type IconBulletListProps = {
   intro?: string;
   items: { title: string; body?: string }[];
   columns?: 2 | 3;
-  footer?: React.ReactNode;
 };
 
 export function IconBulletList({
@@ -106,7 +105,6 @@ export function IconBulletList({
   intro,
   items,
   columns = 2,
-  footer,
 }: IconBulletListProps) {
   return (
     <motion.section
@@ -151,7 +149,6 @@ export function IconBulletList({
           </li>
         ))}
       </ul>
-      {footer && <div className="mt-7">{footer}</div>}
     </motion.section>
   );
 }
