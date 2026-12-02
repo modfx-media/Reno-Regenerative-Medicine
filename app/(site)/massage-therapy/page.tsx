@@ -50,6 +50,7 @@ export default function Page() {
             { label: service.name },
           ]}
           size="md"
+          overlay="light"
         />
         <MassageTherapyBody />
         <CTASection

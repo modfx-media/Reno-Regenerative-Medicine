@@ -30,6 +30,8 @@ export type PageHeroProps = {
   showCta?: boolean;
   /** Vertical density. */
   size?: "sm" | "md" | "lg";
+  /** How strong the dark scrim over the photo is. */
+  overlay?: "default" | "light";
 };
 
 const ease = [0.22, 1, 0.36, 1] as const;
@@ -51,7 +53,18 @@ export default function PageHero({
   ctaLabel = "Request Appointment",
   showCta = true,
   size = "md",
+  overlay = "default",
 }: PageHeroProps) {
+  const scrim =
+    overlay === "light"
+      ? {
+          vertical: "bg-gradient-to-b from-[#0a120d]/50 via-[#0a120d]/28 to-[#0a120d]/55",
+          horizontal: "bg-gradient-to-r from-[#0a120d]/45 via-transparent to-[#0a120d]/15",
+        }
+      : {
+          vertical: "bg-gradient-to-b from-[#0a120d]/85 via-[#0a120d]/70 to-[#0a120d]/85",
+          horizontal: "bg-gradient-to-r from-[#0a120d]/70 via-transparent to-[#0a120d]/40",
+        };
   const breadcrumbJsonLd =
     breadcrumbs && breadcrumbs.length > 0
       ? {
@@ -93,14 +106,8 @@ export default function PageHero({
       />
 
       {/* Dark overlays for legibility */}
-      <div
-        aria-hidden
-        className="absolute inset-0 -z-10 bg-gradient-to-b from-[#0a120d]/85 via-[#0a120d]/70 to-[#0a120d]/85"
-      />
-      <div
-        aria-hidden
-        className="absolute inset-0 -z-10 bg-gradient-to-r from-[#0a120d]/70 via-transparent to-[#0a120d]/40"
-      />
+      <div aria-hidden className={`absolute inset-0 -z-10 ${scrim.vertical}`} />
+      <div aria-hidden className={`absolute inset-0 -z-10 ${scrim.horizontal}`} />
 
       {/* Gold hairline at the bottom */}
       <span
