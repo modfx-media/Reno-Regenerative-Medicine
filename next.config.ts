@@ -5,11 +5,110 @@ import { fileURLToPath } from "url";
 
 const dirname = path.dirname(fileURLToPath(import.meta.url));
 
+type RemotePattern = {
+  protocol?: "http" | "https";
+  hostname: string;
+  port?: string;
+  pathname?: string;
+  search?: string;
+};
+
+const FALLBACK_SITE_HOSTS = ["renoregen.com", "www.renoregen.com"];
+// Confirmed from this repo's Vercel deployment statuses: the production
+// project host, plus deployment/preview hosts scoped to the modfxmediateam team.
+const VERCEL_PROJECT_HOST = "reno-regenerative-medicine.vercel.app";
+const VERCEL_PREVIEW_HOST = "reno-regenerative-medicine-*-modfxmediateam.vercel.app";
+const BLOB_HOST = "*.public.blob.vercel-storage.com";
+
+function isLocalHostname(hostname: string): boolean {
+  const host = hostname.toLowerCase().replace(/\.$/, "");
+  return host === "localhost" || host === "127.0.0.1" || host === "::1" || host === "[::1]";
+}
+
+function hostnameFromEnv(value: string | undefined): string | null {
+  if (!value || !value.trim()) return null;
+  try {
+    const url = new URL(value.trim());
+    if (url.protocol !== "http:" && url.protocol !== "https:") return null;
+    const hostname = url.hostname.toLowerCase().replace(/\.$/, "");
+    if (!hostname || isLocalHostname(hostname)) return null;
+    return hostname;
+  } catch {
+    return null;
+  }
+}
+
+function apexAndWww(hostname: string): string[] {
+  if (isLocalHostname(hostname)) return [];
+  // Don't mint a www. twin for Vercel or Blob hosts. Those are added explicitly.
+  if (
+    hostname.endsWith(".vercel.app") ||
+    hostname.endsWith(".vercel-storage.com") ||
+    hostname.indexOf("*") !== -1
+  ) {
+    return [hostname];
+  }
+  const apex = hostname.indexOf("www.") === 0 ? hostname.slice(4) : hostname;
+  if (!apex || apex.indexOf(".") === -1 || isLocalHostname(apex)) return [];
+  return [apex, "www." + apex];
+}
+
+function patternHostname(pattern: RemotePattern | URL): string | null {
+  try {
+    if (pattern instanceof URL) {
+      const hostname = pattern.hostname.toLowerCase().replace(/\.$/, "");
+      return hostname || null;
+    }
+    if (!pattern.hostname) return null;
+    return pattern.hostname.toLowerCase();
+  } catch {
+    return null;
+  }
+}
+
+function payloadMediaRemotePatterns(
+  existing: ReadonlyArray<RemotePattern | URL> = [],
+): Array<RemotePattern | URL> {
+  const patterns: Array<RemotePattern | URL> = [];
+  const seen = new Set<string>();
+
+  for (const pattern of existing) {
+    const hostname = patternHostname(pattern);
+    if (!hostname || seen.has(hostname)) continue;
+    seen.add(hostname);
+    patterns.push(pattern);
+  }
+
+  const hosts: string[] = FALLBACK_SITE_HOSTS.slice();
+  const configured = [process.env.NEXT_PUBLIC_SERVER_URL, process.env.NEXT_PUBLIC_SITE_URL];
+  for (let i = 0; i < configured.length; i++) {
+    const hostname = hostnameFromEnv(configured[i]);
+    if (!hostname) continue;
+    const pair = apexAndWww(hostname);
+    for (let j = 0; j < pair.length; j++) hosts.push(pair[j]);
+  }
+  hosts.push(BLOB_HOST, VERCEL_PROJECT_HOST, VERCEL_PREVIEW_HOST);
+
+  for (let i = 0; i < hosts.length; i++) {
+    const hostname = hosts[i];
+    if (!hostname || seen.has(hostname.toLowerCase())) continue;
+    seen.add(hostname.toLowerCase());
+    patterns.push({
+      protocol: "https",
+      hostname,
+      pathname: "/**",
+    });
+  }
+
+  return patterns;
+}
+
 const nextConfig: NextConfig = {
   trailingSlash: true,
   images: {
     // default allow-list is only [75] — add higher values used by next/image `quality` props.
     qualities: [75, 90, 95],
+    remotePatterns: payloadMediaRemotePatterns(),
   },
   outputFileTracingExcludes: {
     "*": ["./public/images/**", "./public/**/*.mp4", "./public/**/*.webm"],
