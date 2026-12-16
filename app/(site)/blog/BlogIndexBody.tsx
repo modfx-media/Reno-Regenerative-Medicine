@@ -85,8 +85,6 @@ function FeaturedSection({ post }: { post: Post }) {
           <div className="flex flex-col justify-center gap-6 p-8 md:col-span-5 md:p-12">
             <div className="flex flex-wrap items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.22em] text-[#3d7a52]">
               <span>{categoryLabel(post.category)}</span>
-              <span aria-hidden className="h-1 w-1 rounded-full bg-[#1a2332]/30" />
-              <span className="text-[#1a2332]/55">{post.date}</span>
             </div>
 
             <h3 className="font-serif-display text-[28px] sm:text-[32px] leading-[1.12] tracking-tight text-[#0a120d]">
@@ -139,8 +137,6 @@ function PostCard({ post, index }: { post: Post; index: number }) {
       <div className="flex flex-1 flex-col gap-4 p-6">
         <div className="flex flex-wrap items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.22em] text-[#3d7a52]">
           <span>{categoryLabel(post.category)}</span>
-          <span aria-hidden className="h-1 w-1 rounded-full bg-[#1a2332]/30" />
-          <span className="text-[#1a2332]/55">{post.date}</span>
         </div>
 
         <h3 className="font-sans text-[20px] sm:text-[21px] font-semibold leading-[1.35] tracking-[-0.01em] text-[#0a120d] line-clamp-3">

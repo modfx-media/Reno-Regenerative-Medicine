@@ -97,8 +97,6 @@ function PostHero({ post, readTime }: { post: Post; readTime?: string }) {
               </span>
               Reno Regenerative
             </span>
-            <span aria-hidden className="hidden h-1 w-1 rounded-full bg-white/30 sm:inline-block" />
-            <time>{post.date}</time>
             {readTime ? (
               <>
                 <span aria-hidden className="hidden h-1 w-1 rounded-full bg-white/30 sm:inline-block" />
@@ -383,9 +381,6 @@ function RelatedPosts({ post, relatedPosts }: { post: Post; relatedPosts?: Post[
                 </div>
               </Link>
               <div className="flex flex-1 flex-col gap-3 p-6">
-                <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#3d7a52]">
-                  {p.date}
-                </p>
                 <h3 className="font-sans text-[19px] font-semibold leading-[1.35] tracking-[-0.01em] text-[#0a120d] line-clamp-3">
                   <Link href={p.href ?? `/${p.slug}/`} className="transition-colors hover:text-[#3d7a52]">
                     {p.title}
