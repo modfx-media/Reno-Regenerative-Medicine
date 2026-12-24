@@ -25,6 +25,7 @@ const SECTIONS: { id: string; label: string }[] = [
   { id: "information-sharing", label: "Information Sharing & Disclosure" },
   { id: "sms-terms", label: "Text Message Program" },
   { id: "cookies", label: "Cookies & Tracking" },
+  { id: "clarity", label: "Microsoft Clarity" },
   { id: "changes", label: "Changes to This Notice" },
 ];
 
@@ -462,6 +463,33 @@ export default function Page() {
                   />
                   <p className="mt-4 text-ink/80">
                     You may control cookies through your browser settings. Disabling cookies may limit your ability to use certain features of our website.
+                  </p>
+                </section>
+
+                <section id="clarity" className="mt-14 scroll-mt-32">
+                  <h3 className="font-serif-display text-2xl text-ink">
+                    Microsoft Clarity
+                  </h3>
+                  <p className="mt-3 text-ink/80">
+                    We partner with Microsoft Clarity and Microsoft Advertising
+                    to capture how you use and interact with our website through
+                    behavioral metrics, heatmaps, and session replay to improve
+                    and market our products and services. Website usage data is
+                    captured using first and third-party cookies and other
+                    tracking technologies to determine the popularity of
+                    products and services and online activity. Additionally, we
+                    use this information for site optimization, fraud and
+                    security purposes, and advertising. For more information
+                    about how Microsoft collects and uses your data, visit the{" "}
+                    <a
+                      href="https://privacy.microsoft.com/en-US/privacystatement"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-[#3d7a52] underline-offset-4 hover:underline"
+                    >
+                      Microsoft Privacy Statement
+                    </a>
+                    .
                   </p>
                 </section>
 
