@@ -1,3 +1,7 @@
+import { withCmsSchema } from "@/lib/cms/schema-overlay";
+
+export const revalidate = 3600;
+
 import type { Metadata } from "next";
 import BlogPostShell from "../components/BlogPostShell";
 import { getPost } from "../lib/posts";
@@ -28,10 +32,12 @@ export async function generateMetadata(): Promise<Metadata> {
 /* ------------------------------------------------------------------ */
 /*  Verbatim body content from https://www.renoregen.com/mood-swings-anxiety-irritability-when-hormones-not-stress-are-the-real-problem/                            */
 /* ------------------------------------------------------------------ */
-export default function Page() {
+function Page() {
   return (
     <BlogPostShell post={post}>
       <div dangerouslySetInnerHTML={{ __html: BODY_HTML }} />
     </BlogPostShell>
   );
 }
+
+export default withCmsSchema("/mood-swings-anxiety-irritability-when-hormones-not-stress-are-the-real-problem/", Page);

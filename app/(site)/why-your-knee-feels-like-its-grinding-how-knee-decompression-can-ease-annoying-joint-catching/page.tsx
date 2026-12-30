@@ -1,3 +1,7 @@
+import { withCmsSchema } from "@/lib/cms/schema-overlay";
+
+export const revalidate = 3600;
+
 import type { Metadata } from "next";
 import BlogPostShell from "../components/BlogPostShell";
 import { getPost } from "../lib/posts";
@@ -28,10 +32,12 @@ export async function generateMetadata(): Promise<Metadata> {
 /* ------------------------------------------------------------------ */
 /*  Verbatim body content from https://www.renoregen.com/why-your-knee-feels-like-its-grinding-how-knee-decompression-can-ease-annoying-joint-catching/                            */
 /* ------------------------------------------------------------------ */
-export default function Page() {
+function Page() {
   return (
     <BlogPostShell post={post}>
       <div dangerouslySetInnerHTML={{ __html: BODY_HTML }} />
     </BlogPostShell>
   );
 }
+
+export default withCmsSchema("/why-your-knee-feels-like-its-grinding-how-knee-decompression-can-ease-annoying-joint-catching/", Page);

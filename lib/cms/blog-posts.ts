@@ -2,6 +2,7 @@ import { cache } from "react";
 
 import { getVisiblePosts, type Post } from "@/app/(site)/lib/posts";
 
+import { cachedPublishedPosts, cachedPublishedPostsForSlug } from "./cached";
 import {
   blogDetailMetadata,
   isFuturePublishDate,
@@ -10,14 +11,13 @@ import {
   slugFromLookup,
   type BlogPostRecord,
 } from "./blog-match";
-import { draftModeEnabled } from "./live-doc";
-import { findPostForSlug, listBlogPosts } from "./queries";
-import { withCMS } from "./safe";
+import { pickPublishedPost } from "./queries";
+import { cmsRead } from "./safe";
 
-function visiblePayloadPosts(docs: readonly BlogPostRecord[], draft: boolean): Post[] {
+function visiblePayloadPosts(docs: readonly BlogPostRecord[]): Post[] {
   const posts: Post[] = [];
   for (const doc of docs) {
-    if (!draft && isFuturePublishDate(doc.publishedOn)) continue;
+    if (isFuturePublishDate(doc.publishedOn)) continue;
     const post = postFromCms(doc);
     if (post) posts.push(post);
   }
@@ -25,17 +25,16 @@ function visiblePayloadPosts(docs: readonly BlogPostRecord[], draft: boolean): P
 }
 
 export const loadMergedBlogPosts = cache(async (): Promise<Post[]> => {
-  const draft = await draftModeEnabled();
-  const docs = await withCMS((payload) => listBlogPosts(payload, { draft }), [] as BlogPostRecord[]);
-  return mergeBlogPosts(getVisiblePosts(), visiblePayloadPosts(docs, draft));
+  const docs = await cmsRead(() => cachedPublishedPosts(), [] as BlogPostRecord[]);
+  return mergeBlogPosts(getVisiblePosts(), visiblePayloadPosts(docs));
 });
 
 export type LoadedBlogPost = { post: Post; doc: BlogPostRecord };
 
 export const loadBlogPost = cache(async (rawSlug: string): Promise<LoadedBlogPost | "hardcoded" | null> => {
-  const draft = await draftModeEnabled();
-  const doc = await withCMS((payload) => findPostForSlug(payload, rawSlug, { draft }), null);
-  if (doc && (draft || !isFuturePublishDate(doc.publishedOn))) {
+  const docs = await cmsRead(() => cachedPublishedPostsForSlug(rawSlug), [] as BlogPostRecord[]);
+  const doc = pickPublishedPost(docs, rawSlug);
+  if (doc && !isFuturePublishDate(doc.publishedOn)) {
     const post = postFromCms(doc);
     if (post) return { post, doc };
   }

@@ -1,3 +1,7 @@
+import { withCmsSchema } from "@/lib/cms/schema-overlay";
+
+export const revalidate = 3600;
+
 import type { Metadata } from "next";
 import BlogPostShell from "../components/BlogPostShell";
 import { getPost } from "../lib/posts";
@@ -29,7 +33,7 @@ export async function generateMetadata(): Promise<Metadata> {
 /* ------------------------------------------------------------------ */
 /*  Verbatim body content                                             */
 /* ------------------------------------------------------------------ */
-export default function Page() {
+function Page() {
   return (
     <BlogPostShell post={post} readTime="7 min read">
       <h2>Discover How Balanced Hormones Can Ease Achy Joints</h2>
@@ -160,3 +164,5 @@ export default function Page() {
     </BlogPostShell>
   );
 }
+
+export default withCmsSchema("/hormone-therapy-options-for-joint-pain-in-reno-nv/", Page);

@@ -1,3 +1,7 @@
+import { withCmsSchema } from "@/lib/cms/schema-overlay";
+
+export const revalidate = 3600;
+
 import type { Metadata } from "next";
 import Link from "next/link";
 import BlogPostShell from "../components/BlogPostShell";
@@ -27,7 +31,7 @@ export async function generateMetadata(): Promise<Metadata> {
 });
 }
 
-export default function Page() {
+function Page() {
   return (
     <BlogPostShell post={post} readTime="7 min read">
       <h2>What a New Patient Actually Experiences</h2>
@@ -82,3 +86,5 @@ export default function Page() {
     </BlogPostShell>
   );
 }
+
+export default withCmsSchema("/inside-integrative-medicine-in-reno-a-patients-first-90-days/", Page);

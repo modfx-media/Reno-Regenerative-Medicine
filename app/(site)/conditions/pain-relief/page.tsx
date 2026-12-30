@@ -1,3 +1,7 @@
+import { withCmsSchema } from "@/lib/cms/schema-overlay";
+
+export const revalidate = 3600;
+
 import type { Metadata } from "next";
 import Link from "next/link";
 import Header from "../../components/Header";
@@ -38,7 +42,7 @@ const RELATED: { name: string; href: string }[] = [
   { name: "Sexual Dysfunction", href: "/conditions/sexual-dysfunction/" },
 ];
 
-export default function Page() {
+function Page() {
   return (
     <>
       <Header />
@@ -109,3 +113,5 @@ export default function Page() {
     </>
   );
 }
+
+export default withCmsSchema("/conditions/pain-relief/", Page);

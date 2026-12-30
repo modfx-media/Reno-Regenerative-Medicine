@@ -1,3 +1,7 @@
+import { withCmsSchema } from "@/lib/cms/schema-overlay";
+
+export const revalidate = 3600;
+
 import type { Metadata } from "next";
 import BlogPostShell from "../components/BlogPostShell";
 import { getPost } from "../lib/posts";
@@ -29,7 +33,7 @@ export async function generateMetadata(): Promise<Metadata> {
 /* ------------------------------------------------------------------ */
 /*  Verbatim body content                                             */
 /* ------------------------------------------------------------------ */
-export default function Page() {
+function Page() {
   return (
     <BlogPostShell post={post} readTime="8 min read">
       <h2>Your First 90 Days to Feeling Like Yourself Again</h2>
@@ -171,3 +175,5 @@ export default function Page() {
     </BlogPostShell>
   );
 }
+
+export default withCmsSchema("/your-first-90-days-of-integrative-care-in-reno/", Page);

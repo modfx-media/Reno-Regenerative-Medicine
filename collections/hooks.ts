@@ -2,6 +2,7 @@ import type {
   CollectionAfterChangeHook,
   CollectionAfterDeleteHook,
   FieldHook,
+  GlobalAfterChangeHook,
   TextField,
 } from "payload";
 
@@ -43,22 +44,48 @@ export function pathToRevalidateOnDelete(doc?: StatusDoc | null): string[] {
   return path ? [path] : [];
 }
 
-async function safeRevalidate(path: string) {
+async function attempt(run: () => void) {
   try {
-    const { revalidatePath } = await import("next/cache");
-    revalidatePath(path);
+    run();
   } catch {
-    // Payload CLI and tests have no Next.js static generation store.
+    // Payload CLI, scripts, and tests have no Next.js static generation store.
   }
 }
 
-export const revalidatePublished: CollectionAfterChangeHook = async ({ doc, previousDoc }) => {
-  for (const path of pathsToRevalidate(doc, previousDoc)) await safeRevalidate(path);
+async function loadNextCache() {
+  try {
+    return await import("next/cache");
+  } catch {
+    return null;
+  }
+}
+
+async function revalidateCms(collectionSlug: string, paths: string[]) {
+  const nextCache = await loadNextCache();
+  if (!nextCache) return;
+  attempt(() => nextCache.revalidateTag("cms", "max"));
+  attempt(() => nextCache.revalidateTag(collectionSlug, "max"));
+  for (const path of paths) attempt(() => nextCache.revalidatePath(path));
+}
+
+export const revalidatePublished: CollectionAfterChangeHook = async ({ doc, previousDoc, collection, context }) => {
+  if (context?.disableRevalidate) return doc;
+  await revalidateCms(collection.slug, pathsToRevalidate(doc, previousDoc));
   return doc;
 };
 
-export const revalidateDeleted: CollectionAfterDeleteHook = async ({ doc }) => {
-  for (const path of pathToRevalidateOnDelete(doc)) await safeRevalidate(path);
+export const revalidateDeleted: CollectionAfterDeleteHook = async ({ doc, collection, context }) => {
+  if (context?.disableRevalidate) return doc;
+  await revalidateCms(collection.slug, pathToRevalidateOnDelete(doc));
+  return doc;
+};
+
+export const revalidateGlobal: GlobalAfterChangeHook = async ({ doc, context }) => {
+  if (context?.disableRevalidate) return doc;
+  const nextCache = await loadNextCache();
+  if (!nextCache) return doc;
+  attempt(() => nextCache.revalidateTag("cms", "max"));
+  attempt(() => nextCache.revalidatePath("/", "layout"));
   return doc;
 };
 

@@ -11,6 +11,7 @@ import {
 import PseoBody from "./PseoBody";
 import { CmsOnlyPage, cmsOnlyMetadata } from "@/lib/cms/cms-only";
 import { withCmsMetadata } from "@/lib/cms/metadata";
+import { CmsSchemaJsonLd } from "@/lib/cms/schema-overlay";
 
 const SITE_URL = "https://www.renoregen.com";
 const BRAND = "Reno Regenerative Medicine";
@@ -19,6 +20,7 @@ const DEFAULT_HERO = "/images/services/spinal-decompression.jpg";
 // Combos are pre-rendered. Any other single-segment path can be a CMS-only
 // document; without real body content it still 404s.
 export const dynamicParams = true;
+export const revalidate = 3600;
 
 type RouteParams = { pseo: string };
 
@@ -95,7 +97,14 @@ export default async function PseoPage({
 }) {
   const { pseo } = await params;
   const combo = getCombinationBySlug(pseo);
-  if (!combo) return <CmsOnlyPage pathname={`/${pseo}/`} />;
+  if (!combo) {
+    return (
+      <>
+        <CmsSchemaJsonLd path={`/${pseo}/`} />
+        <CmsOnlyPage pathname={`/${pseo}/`} />
+      </>
+    );
+  }
 
   const { service, location } = combo;
   const vars = {
@@ -212,6 +221,7 @@ export default async function PseoPage({
 
   return (
     <>
+      <CmsSchemaJsonLd path={`/${pseo}/`} />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(businessSchema) }}

@@ -1,3 +1,7 @@
+import { withCmsSchema } from "@/lib/cms/schema-overlay";
+
+export const revalidate = 3600;
+
 import type { Metadata } from "next";
 import Link from "next/link";
 import BlogPostShell from "../components/BlogPostShell";
@@ -27,7 +31,7 @@ export async function generateMetadata(): Promise<Metadata> {
 });
 }
 
-export default function Page() {
+function Page() {
   return (
     <BlogPostShell post={post} readTime="9 min read">
       <h2>Proven Relief Options for Reno knees, backs, and joints</h2>
@@ -158,3 +162,5 @@ export default function Page() {
     </BlogPostShell>
   );
 }
+
+export default withCmsSchema("/stem-cell-prp-or-exosomes-in-reno-how-to-choose/", Page);

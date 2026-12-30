@@ -1,3 +1,7 @@
+import { withCmsSchema } from "@/lib/cms/schema-overlay";
+
+export const revalidate = 3600;
+
 import type { Metadata } from "next";
 import Link from "next/link";
 import BlogPostShell from "../components/BlogPostShell";
@@ -29,7 +33,7 @@ export async function generateMetadata(): Promise<Metadata> {
 });
 }
 
-export default function Page() {
+function Page() {
   return (
     <BlogPostShell post={post} readTime="8 min read">
       <p>
@@ -136,3 +140,5 @@ export default function Page() {
     </BlogPostShell>
   );
 }
+
+export default withCmsSchema("/reno-car-crash-injuries-signs-of-hidden-spine-damage/", Page);

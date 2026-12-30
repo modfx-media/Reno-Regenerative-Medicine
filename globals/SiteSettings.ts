@@ -1,12 +1,16 @@
 import type { GlobalConfig } from "payload";
 
 import { authenticated } from "../collections/access";
+import { revalidateGlobal } from "../collections/hooks";
 import { globalDraftVersions } from "../collections/versions";
 
 export const SiteSettings: GlobalConfig = {
   slug: "site-settings",
   label: "Site Settings",
   versions: globalDraftVersions,
+  hooks: {
+    afterChange: [revalidateGlobal],
+  },
   access: {
     read: () => true,
     update: authenticated,

@@ -1,3 +1,7 @@
+import { withCmsSchema } from "@/lib/cms/schema-overlay";
+
+export const revalidate = 3600;
+
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import PagePlaceholder from "../../components/PagePlaceholder";
@@ -15,7 +19,7 @@ export async function generateMetadata(): Promise<Metadata> {
 });
 }
 
-export default function Page() {
+function Page() {
   if (CLIENT_BLOGS_HIDDEN) notFound();
   return (
     <PagePlaceholder
@@ -25,3 +29,5 @@ export default function Page() {
     />
   );
 }
+
+export default withCmsSchema("/category/regenerative-medicine/", Page);

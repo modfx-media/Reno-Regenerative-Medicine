@@ -1,3 +1,7 @@
+import { withCmsSchema } from "@/lib/cms/schema-overlay";
+
+export const revalidate = 3600;
+
 import type { Metadata } from "next";
 import Link from "next/link";
 import BlogPostShell from "../components/BlogPostShell";
@@ -27,7 +31,7 @@ export async function generateMetadata(): Promise<Metadata> {
 });
 }
 
-export default function Page() {
+function Page() {
   return (
     <BlogPostShell post={post} readTime="6 min read">
       <h2>Joint Pain Is Not Always Just &ldquo;Wear and Tear&rdquo;</h2>
@@ -75,3 +79,5 @@ export default function Page() {
     </BlogPostShell>
   );
 }
+
+export default withCmsSchema("/why-hormone-therapy-in-reno-nv-matters-for-joint-pain-relief/", Page);

@@ -2,17 +2,32 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { isHiddenBlogPath } from "./app/(site)/lib/posts";
 
-export function middleware(request: NextRequest) {
-  const requestHeaders = new Headers(request.headers);
-  requestHeaders.set("x-pathname", request.nextUrl.pathname);
+const DRAFT_COOKIE = "__prerender_bypass";
+const DRAFT_ROUTE = "/next/draft";
 
-  if (!isHiddenBlogPath(request.nextUrl.pathname)) {
-    return NextResponse.next({ request: { headers: requestHeaders } });
-  }
-
+function rewriteTo(request: NextRequest, pathname: string) {
   const url = request.nextUrl.clone();
-  url.pathname = "/__hidden_blog__";
-  return NextResponse.rewrite(url, { request: { headers: requestHeaders } });
+  url.pathname = pathname;
+  return NextResponse.rewrite(url);
+}
+
+/**
+ * Public pages stay static. A request carrying the draft cookie is served by
+ * the dynamic draft route instead. `cms_draft=off` is the exit: the draft
+ * route redirects there when a path has no draft to show.
+ */
+export function middleware(request: NextRequest) {
+  const { pathname } = request.nextUrl;
+
+  if (isHiddenBlogPath(pathname)) return rewriteTo(request, "/__hidden_blog__");
+
+  const previewing =
+    request.cookies.has(DRAFT_COOKIE) &&
+    request.nextUrl.searchParams.get("cms_draft") !== "off" &&
+    !pathname.startsWith("/next/");
+  if (previewing) return rewriteTo(request, `${DRAFT_ROUTE}${pathname}`);
+
+  return NextResponse.next();
 }
 
 export const config = {
