@@ -83,26 +83,17 @@ export async function getLiveRankedBlogPosts(
     const reservedCovers = new Set(local.map((p) => p.coverImage))
     const resolved = await Promise.all(
       candidates.map(async (item) => {
-        let detail: RankedContentDetail | null = null
-        try {
-          detail = await getRankedContentDetail(item.id, id)
-        } catch (err) {
-          console.error(`[ranked] detail failed for ${item.id}`, err)
+        const detail = await getRankedContentDetail(item.id, id)
+        const html = await resolveArticleHtml(item, detail)
+        if (!html) {
+          throw new Error(`[ranked] article HTML missing for ${item.id}`)
         }
-        try {
-          const html = await resolveArticleHtml(item, detail)
-          if (!html) return null
-          return { source: detail ?? item, html }
-        } catch (err) {
-          console.error(`[ranked] article HTML failed for ${item.id}`, err)
-          return null
-        }
+        return { source: detail ?? item, html }
       }),
     )
 
     const posts: BlogPostData[] = []
     for (const row of resolved) {
-      if (!row) continue
       const { source, html } = row
       if (localTitles.has(normalizeTitle(source.title))) continue
       const slug = uniqueSlug(source.title, source.id, taken, localSlugs)
@@ -131,7 +122,7 @@ export async function getLiveRankedBlogPosts(
     return ensureUniquePublishDates(ensureUniqueCoverImages(posts))
   } catch (err) {
     console.error('[ranked] failed to load content calendar', err)
-    return []
+    throw err
   }
 }
 

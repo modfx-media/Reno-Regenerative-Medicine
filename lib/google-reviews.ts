@@ -1,4 +1,6 @@
 import { cache } from "react";
+import { unstable_cache } from "next/cache";
+import { unstable_rethrow } from "next/navigation";
 import {
   fiveStarReviews,
   googleReviewsMeta,
@@ -6,8 +8,10 @@ import {
   type GoogleReview,
   type GoogleReviewsMeta,
 } from "./reviews";
+import { serveFallbackWithoutCaching } from "./cms/keep-last-good";
 
 const REVIEWS_REVALIDATE_SECONDS = 60 * 60 * 24;
+const PLACES_TIMEOUT_MS = 5000;
 const PLACES_FIELD_MASK = "id,rating,userRatingCount,googleMapsUri,reviews";
 
 export type GoogleReviewsPayload = {
@@ -117,10 +121,21 @@ function getApiKey(): string | undefined {
   );
 }
 
+function placesSignal(): AbortSignal {
+  return AbortSignal.timeout(PLACES_TIMEOUT_MS);
+}
+
+function requireCount(value: unknown, label: string): number {
+  if (typeof value !== "number" || !Number.isFinite(value)) {
+    throw new Error(`Google Places response did not include a ${label}`);
+  }
+  return value;
+}
+
 async function fetchPlacesNew(
   apiKey: string,
   placeId: string,
-): Promise<GoogleReviewsPayload | null> {
+): Promise<GoogleReviewsPayload> {
   const response = await fetch(
     `https://places.googleapis.com/v1/places/${encodeURIComponent(placeId)}`,
     {
@@ -128,6 +143,7 @@ async function fetchPlacesNew(
         "X-Goog-Api-Key": apiKey,
         "X-Goog-FieldMask": PLACES_FIELD_MASK,
       },
+      signal: placesSignal(),
       next: {
         revalidate: REVIEWS_REVALIDATE_SECONDS,
         tags: ["google-reviews"],
@@ -138,11 +154,9 @@ async function fetchPlacesNew(
   const data = (await response.json()) as PlacesDetailsResponse;
 
   if (!response.ok || data.error) {
-    console.error(
-      "Google Places reviews request failed:",
-      data.error?.message ?? response.statusText,
+    throw new Error(
+      data.error?.message ?? response.statusText ?? "Google Places request failed",
     );
-    return null;
   }
 
   const liveReviews = (data.reviews ?? [])
@@ -151,13 +165,12 @@ async function fetchPlacesNew(
     .filter(isFiveStarReview);
 
   const reviews = mergeFiveStarReviews(liveReviews, fiveStarReviews);
-  if (reviews.length === 0) return null;
 
   return {
     reviews,
     meta: {
-      rating: data.rating ?? googleReviewsMeta.rating,
-      reviewCount: data.userRatingCount ?? googleReviewsMeta.reviewCount,
+      rating: typeof data.rating === "number" ? data.rating : googleReviewsMeta.rating,
+      reviewCount: requireCount(data.userRatingCount, "review count"),
       fiveStarCount: reviews.length,
       placeId,
       reviewsUrl: data.googleMapsUri ?? googleReviewsMeta.reviewsUrl,
@@ -168,7 +181,7 @@ async function fetchPlacesNew(
 async function fetchPlacesLegacy(
   apiKey: string,
   placeId: string,
-): Promise<GoogleReviewsPayload | null> {
+): Promise<GoogleReviewsPayload> {
   const params = new URLSearchParams({
     place_id: placeId,
     fields: "name,rating,user_ratings_total,reviews,url",
@@ -179,6 +192,7 @@ async function fetchPlacesLegacy(
   const response = await fetch(
     `https://maps.googleapis.com/maps/api/place/details/json?${params.toString()}`,
     {
+      signal: placesSignal(),
       next: {
         revalidate: REVIEWS_REVALIDATE_SECONDS,
         tags: ["google-reviews"],
@@ -189,11 +203,9 @@ async function fetchPlacesLegacy(
   const data = (await response.json()) as LegacyPlaceDetailsResponse;
 
   if (!response.ok || data.status !== "OK" || !data.result) {
-    console.error(
-      "Google Places legacy reviews request failed:",
-      data.error_message ?? data.status ?? response.statusText,
+    throw new Error(
+      data.error_message ?? data.status ?? response.statusText ?? "Google Places legacy request failed",
     );
-    return null;
   }
 
   const liveReviews = (data.result.reviews ?? [])
@@ -202,13 +214,12 @@ async function fetchPlacesLegacy(
     .filter(isFiveStarReview);
 
   const reviews = mergeFiveStarReviews(liveReviews, fiveStarReviews);
-  if (reviews.length === 0) return null;
 
   return {
     reviews,
     meta: {
-      rating: data.result.rating ?? googleReviewsMeta.rating,
-      reviewCount: data.result.user_ratings_total ?? googleReviewsMeta.reviewCount,
+      rating: typeof data.result.rating === "number" ? data.result.rating : googleReviewsMeta.rating,
+      reviewCount: requireCount(data.result.user_ratings_total, "review count"),
       fiveStarCount: reviews.length,
       placeId,
       reviewsUrl: data.result.url ?? googleReviewsMeta.reviewsUrl,
@@ -217,27 +228,52 @@ async function fetchPlacesLegacy(
 }
 
 /**
+ * Live Places payload only. Throws on any failure so fallback reviews or
+ * counts are never written into the ISR cache.
+ */
+export async function fetchLiveGoogleReviews(): Promise<GoogleReviewsPayload> {
+  const apiKey = getApiKey();
+  const placeId =
+    process.env.GOOGLE_PLACE_ID?.trim() || googleReviewsMeta.placeId;
+
+  if (!apiKey || !placeId || placeId.startsWith("REPLACE_")) {
+    throw new Error("Google Places credentials are not configured");
+  }
+
+  try {
+    return await fetchPlacesNew(apiKey, placeId);
+  } catch (newError) {
+    try {
+      return await fetchPlacesLegacy(apiKey, placeId);
+    } catch {
+      throw newError;
+    }
+  }
+}
+
+const cachedLiveGoogleReviews = unstable_cache(
+  fetchLiveGoogleReviews,
+  ["google-reviews-live"],
+  {
+    revalidate: REVIEWS_REVALIDATE_SECONDS,
+    tags: ["google-reviews"],
+  },
+);
+
+/**
  * Places API (New), then 5-star reviews with text only.
  * Google returns at most 5 most-relevant reviews. Filter that set,
  * then keep every verified 5-star quote already on file for this clinic.
+ * A failed Places read is not cached: the page falls back for this request only.
  */
 export const getDisplayedGoogleReviews = cache(
   async (): Promise<GoogleReviewsPayload> => {
-    const apiKey = getApiKey();
-    const placeId =
-      process.env.GOOGLE_PLACE_ID?.trim() || googleReviewsMeta.placeId;
-
-    if (!apiKey || placeId.startsWith("REPLACE_")) return fallbackPayload();
-
     try {
-      const live =
-        (await fetchPlacesNew(apiKey, placeId)) ??
-        (await fetchPlacesLegacy(apiKey, placeId));
-
-      return live ?? fallbackPayload();
+      return await cachedLiveGoogleReviews();
     } catch (error) {
+      unstable_rethrow(error);
       console.error("Google Places reviews fetch error:", error);
-      return fallbackPayload();
+      return serveFallbackWithoutCaching(fallbackPayload());
     }
   },
 );
