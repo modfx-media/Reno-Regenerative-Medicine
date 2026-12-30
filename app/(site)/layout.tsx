@@ -59,11 +59,14 @@ export const metadata: Metadata = {
   },
 };
 
-export default async function RootLayout({
+async function SiteReviewsJsonLd() {
+  const reviewsPayload = await getDisplayedGoogleReviews();
+  return <JsonLd schema={buildMedicalBusinessSchema(reviewsPayload)} />;
+}
+
+export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
-  const reviewsPayload = await getDisplayedGoogleReviews();
-
   return (
     <html
       lang="en"
@@ -97,7 +100,9 @@ export default async function RootLayout({
         className="min-h-full flex flex-col bg-white text-ink"
         suppressHydrationWarning
       >
-        <JsonLd schema={buildMedicalBusinessSchema(reviewsPayload)} />
+        <Suspense fallback={null}>
+          <SiteReviewsJsonLd />
+        </Suspense>
         <Suspense fallback={null}>
           <ScrollToTop />
         </Suspense>

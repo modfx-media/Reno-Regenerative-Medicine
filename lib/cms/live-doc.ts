@@ -1,11 +1,17 @@
 import { cachedPathCandidates } from "./cached";
+import { cmsIsConfigured } from "./env";
 import { docHasRealContent } from "./mergeDesigned";
 import { findDraftDocumentForPath, pickDocumentForPath, type CmsDoc } from "./queries";
-import { cmsRead, withCMS } from "./safe";
+import { withCMS } from "./safe";
 
-/** Published document for a path. Draft preview is served by `/next/draft/`, never from here. */
+/**
+ * Published document for a path. Draft preview is served by `/next/draft/`,
+ * never from here. A successful query with no matching row returns null.
+ * A database error throws so CMS-only routes cannot cache a 404.
+ */
 export async function loadCmsDoc(pathname: string): Promise<CmsDoc | null> {
-  const candidates = await cmsRead(() => cachedPathCandidates(pathname), []);
+  if (!cmsIsConfigured()) return null;
+  const candidates = await cachedPathCandidates(pathname);
   return pickDocumentForPath(candidates, pathname, { draft: false });
 }
 

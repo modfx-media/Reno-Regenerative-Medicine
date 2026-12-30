@@ -123,7 +123,7 @@ test("detail metadata uses SEO fields and the live trailing-slash canonical", ()
   const post = postFromCms(doc);
   assert.ok(post);
   const metadata = blogDetailMetadata(post, doc);
-  assert.equal(metadata.title, "Fixture SEO Title");
+  assert.deepEqual(metadata.title, { absolute: "Fixture SEO Title" });
   assert.equal(metadata.description, "Fixture SEO description for knee care.");
   assert.equal(metadata.alternates?.canonical, "https://www.renoregen.com/blog/published-knee-care/");
   assert.equal(conventionCanonical(undefined, "/blog/published-knee-care"), "https://www.renoregen.com/blog/published-knee-care/");

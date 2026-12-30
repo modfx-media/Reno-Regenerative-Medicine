@@ -1,8 +1,10 @@
+import { unstable_rethrow } from "next/navigation";
 import { getPayload, type Payload } from "payload";
 
 import configPromise from "@payload-config";
 
 import { cmsIsConfigured } from "./env";
+import { serveFallbackWithoutCaching } from "./keep-last-good";
 
 let payloadPromise: Promise<Payload> | null = null;
 let failedUntil = 0;
@@ -56,17 +58,20 @@ export async function cmsQuery<T>(fn: (payload: Payload) => Promise<T>): Promise
 }
 
 /**
- * Resolve a CMS read for a public page. A down or slow database returns
- * `fallback` so the designed site keeps rendering.
+ * Resolve a CMS read for a designed public page. A down or slow database
+ * returns `fallback` for this request only. The fallback is not stored in
+ * the ISR cache, so a later successful regeneration can replace it and a
+ * failed regeneration keeps the last good page.
  */
 export async function cmsRead<T>(load: () => Promise<T>, fallback: T): Promise<T> {
   if (!cmsConfigured()) return fallback;
   try {
     return await load();
   } catch (error) {
+    unstable_rethrow(error);
     const message = error instanceof Error ? error.message : String(error);
     console.error(`[cms] public fallback: ${message}`);
-    return fallback;
+    return serveFallbackWithoutCaching(fallback);
   }
 }
 

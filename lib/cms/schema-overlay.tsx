@@ -1,7 +1,9 @@
 import type { ReactNode } from "react";
+import { unstable_rethrow } from "next/navigation";
 
 import JsonLd from "@/app/(site)/components/JsonLd";
 
+import { serveFallbackWithoutCaching } from "./keep-last-good";
 import { loadCmsDoc } from "./live-doc";
 import { cmsSchemaJsonLd } from "./mergeDesigned";
 
@@ -15,9 +17,16 @@ export async function cmsSchemaForPath(pathname: string): Promise<Record<string,
   ) {
     return null;
   }
-  const doc = await loadCmsDoc(pathname);
-  if (!doc) return null;
-  return cmsSchemaJsonLd(pathname, doc as unknown as Record<string, unknown>);
+  try {
+    const doc = await loadCmsDoc(pathname);
+    if (!doc) return null;
+    return cmsSchemaJsonLd(pathname, doc as unknown as Record<string, unknown>);
+  } catch (error) {
+    unstable_rethrow(error);
+    const message = error instanceof Error ? error.message : String(error);
+    console.error(`[cms] schema fallback: ${message}`);
+    return serveFallbackWithoutCaching(null);
+  }
 }
 
 export async function CmsSchemaJsonLd({ path }: { path: string }) {
