@@ -1,3 +1,7 @@
+import { withCmsSchema } from "@/lib/cms/schema-overlay";
+
+export const revalidate = 3600;
+
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import Header from "../components/Header";
@@ -84,7 +88,7 @@ const TERMS: { title: string; body: ReactNode }[] = [
   },
 ];
 
-export default function Page() {
+function Page() {
   return (
     <>
       <Header />
@@ -156,3 +160,5 @@ export default function Page() {
     </>
   );
 }
+
+export default withCmsSchema("/terms-of-service/", Page);

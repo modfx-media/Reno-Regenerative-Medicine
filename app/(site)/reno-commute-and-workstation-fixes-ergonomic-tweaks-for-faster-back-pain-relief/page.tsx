@@ -1,3 +1,7 @@
+import { withCmsSchema } from "@/lib/cms/schema-overlay";
+
+export const revalidate = 3600;
+
 import type { Metadata } from "next";
 import BlogPostShell from "../components/BlogPostShell";
 import { getPost } from "../lib/posts";
@@ -31,7 +35,7 @@ export async function generateMetadata(): Promise<Metadata> {
 /* ------------------------------------------------------------------ */
 /*  Verbatim body content                                             */
 /* ------------------------------------------------------------------ */
-export default function Page() {
+function Page() {
   return (
     <BlogPostShell post={post} readTime="7 min read">
       <h2>Make Your Daily Routine Support Faster Back Pain Relief</h2>
@@ -187,3 +191,5 @@ export default function Page() {
     </BlogPostShell>
   );
 }
+
+export default withCmsSchema("/reno-commute-and-workstation-fixes-ergonomic-tweaks-for-faster-back-pain-relief/", Page);

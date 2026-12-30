@@ -1,3 +1,7 @@
+import { withCmsSchema } from "@/lib/cms/schema-overlay";
+
+export const revalidate = 3600;
+
 import type { Metadata } from "next";
 
 import Link from "next/link";
@@ -19,7 +23,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return withCmsMetadata('/areas-we-serve/', buildMetadata({ slug: "/areas-we-serve/" }));
 }
 
-export default function AreasWeServePage() {
+function AreasWeServePage() {
   // Group locations by county for organized display.
   const byCounty = locations.reduce<Record<string, typeof locations>>(
     (acc, loc) => {
@@ -134,3 +138,5 @@ export default function AreasWeServePage() {
     </>
   );
 }
+
+export default withCmsSchema("/areas-we-serve/", AreasWeServePage);

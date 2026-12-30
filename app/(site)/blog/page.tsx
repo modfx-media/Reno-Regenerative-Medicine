@@ -8,8 +8,9 @@ import { notFound } from "next/navigation";
 import { CLIENT_BLOGS_HIDDEN } from "@/app/(site)/lib/posts";
 import { loadMergedBlogPosts } from "@/lib/cms/blog-posts";
 import { withCmsMetadata } from "@/lib/cms/metadata";
+import { CmsSchemaJsonLd } from "@/lib/cms/schema-overlay";
 
-export const revalidate = 300;
+export const revalidate = 3600;
 
 export async function generateMetadata(): Promise<Metadata> {
   return withCmsMetadata('/blog/', {
@@ -33,6 +34,7 @@ export default async function Page() {
 
   return (
     <>
+      <CmsSchemaJsonLd path="/blog/" />
       <Header />
       <main>
         <PageHero

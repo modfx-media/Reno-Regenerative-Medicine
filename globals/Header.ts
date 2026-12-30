@@ -1,11 +1,15 @@
 import type { GlobalConfig } from "payload";
 
 import { authenticated } from "../collections/access";
+import { revalidateGlobal } from "../collections/hooks";
 import { globalDraftVersions } from "../collections/versions";
 
 export const Header: GlobalConfig = {
   slug: "header",
   versions: globalDraftVersions,
+  hooks: {
+    afterChange: [revalidateGlobal],
+  },
   access: {
     read: () => true,
     update: authenticated,

@@ -1,13 +1,17 @@
 import type { CollectionConfig } from "payload";
 
 import { authenticated } from "./access";
-import { optionalUniqueText } from "./hooks";
+import { optionalUniqueText, revalidateDeleted, revalidatePublished } from "./hooks";
 
 export const Categories: CollectionConfig = {
   slug: "categories",
   admin: {
     useAsTitle: "title",
     defaultColumns: ["title", "slug", "updatedAt"],
+  },
+  hooks: {
+    afterChange: [revalidatePublished],
+    afterDelete: [revalidateDeleted],
   },
   access: {
     read: () => true,

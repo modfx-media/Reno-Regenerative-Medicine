@@ -3,13 +3,13 @@ import { ALL_PAGES } from "./lib/pageMeta";
 import { isHiddenBlogPath } from "./lib/posts";
 import { getAllSlugs } from "./lib/pseo/combinations";
 import { getRankedOnlyBlogSlugs } from "@/lib/ranked/posts";
-import { listPublishedForSitemap } from "@/lib/cms/queries";
-import { withCMS } from "@/lib/cms/safe";
+import { cachedSitemapEntries } from "@/lib/cms/cached";
+import { cmsRead } from "@/lib/cms/safe";
 import { publicSiteOrigin } from "@/lib/cms/site-origin";
 
 const SITE = publicSiteOrigin();
 
-export const revalidate = 300;
+export const revalidate = 3600;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date();
@@ -42,7 +42,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     console.error("[ranked] sitemap slugs failed", err);
   }
 
-  const published = await withCMS((payload) => listPublishedForSitemap(payload), []);
+  const published = await cmsRead(() => cachedSitemapEntries(), []);
   const seen = new Set<string>([
     ...corePages.map((page) => page.url),
     ...pseoPages.map((page) => page.url),

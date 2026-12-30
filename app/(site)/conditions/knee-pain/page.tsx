@@ -1,3 +1,7 @@
+import { withCmsSchema } from "@/lib/cms/schema-overlay";
+
+export const revalidate = 3600;
+
 import Link from "next/link";
 import type { Metadata } from "next";
 import Header from "../../components/Header";
@@ -33,7 +37,7 @@ const FEATURES: { title: string; copy: string; icon: string }[] = [
   { title: "Long-Lasting Relief", copy: "Our regenerative approach restores tissue health for sustained, drug-free comfort.", icon: "M21 12c0 4.97-4.03 9-9 9s-9-4.03-9-9 4.03-9 9-9c2.39 0 4.56.93 6.18 2.44M21 4v6h-6" },
 ];
 
-export default function Page() {
+function Page() {
   return (
     <>
       <Header />
@@ -142,3 +146,5 @@ export default function Page() {
     </>
   );
 }
+
+export default withCmsSchema("/conditions/knee-pain/", Page);

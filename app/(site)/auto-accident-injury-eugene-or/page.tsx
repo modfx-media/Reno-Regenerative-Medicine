@@ -1,3 +1,7 @@
+import { withCmsSchema } from "@/lib/cms/schema-overlay";
+
+export const revalidate = 3600;
+
 import type { Metadata } from "next";
 
 import Header from "../components/Header";
@@ -32,7 +36,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }));
 }
 
-export default function Page() {
+function Page() {
   const medicalBusinessSchema = {
     "@context": "https://schema.org",
     "@type": "MedicalBusiness",
@@ -97,3 +101,5 @@ export default function Page() {
     </>
   );
 }
+
+export default withCmsSchema("/auto-accident-injury-eugene-or/", Page);

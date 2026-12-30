@@ -1,3 +1,7 @@
+import { withCmsSchema } from "@/lib/cms/schema-overlay";
+
+export const revalidate = 3600;
+
 import type { Metadata } from "next";
 import Link from "next/link";
 import Header from "../../components/Header";
@@ -34,7 +38,7 @@ const TREATMENTS: { name: string; href: string; copy: string }[] = [
   { name: "Therapeutic Exercise", href: "/physical-therapy/", copy: "Personalized movement plans to rebuild strength, mobility, and stability." },
 ];
 
-export default function Page() {
+function Page() {
   return (
     <>
       <Header />
@@ -207,3 +211,5 @@ export default function Page() {
     </>
   );
 }
+
+export default withCmsSchema("/conditions/back-pain/", Page);

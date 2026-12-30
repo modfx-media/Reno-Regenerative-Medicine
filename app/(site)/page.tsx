@@ -1,3 +1,7 @@
+import { withCmsSchema } from "@/lib/cms/schema-overlay";
+
+export const revalidate = 3600;
+
 import type { Metadata } from "next";
 import Header from "./components/Header";
 import HeroV2 from "./components/HeroV2";
@@ -35,7 +39,7 @@ export async function generateMetadata(): Promise<Metadata> {
 });
 }
 
-export default async function Home() {
+async function Home() {
   const { meta } = await getDisplayedGoogleReviews();
 
   return (
@@ -77,3 +81,5 @@ export default async function Home() {
     </>
   );
 }
+
+export default withCmsSchema("/", Home);

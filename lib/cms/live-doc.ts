@@ -1,23 +1,17 @@
-import { draftMode } from "next/headers";
+import { cachedPathCandidates } from "./cached";
+import { docHasRealContent } from "./mergeDesigned";
+import { findDraftDocumentForPath, pickDocumentForPath, type CmsDoc } from "./queries";
+import { cmsRead, withCMS } from "./safe";
 
-import { cmsDocIsPublic, docHasRealContent } from "./mergeDesigned";
-import { findDocumentForPath, type CmsDoc } from "./queries";
-import { withCMS } from "./safe";
-
-export async function draftModeEnabled(): Promise<boolean> {
-  try {
-    return (await draftMode()).isEnabled;
-  } catch {
-    return false;
-  }
+/** Published document for a path. Draft preview is served by `/next/draft/`, never from here. */
+export async function loadCmsDoc(pathname: string): Promise<CmsDoc | null> {
+  const candidates = await cmsRead(() => cachedPathCandidates(pathname), []);
+  return pickDocumentForPath(candidates, pathname, { draft: false });
 }
 
-export async function loadCmsDoc(pathname: string): Promise<CmsDoc | null> {
-  if (process.env.NEXT_PHASE === "phase-production-build") return null;
-  const draft = await draftModeEnabled();
-  const doc = await withCMS((payload) => findDocumentForPath(payload, pathname, { draft }), null);
-  if (!cmsDocIsPublic(doc, draft)) return null;
-  return doc;
+/** Latest draft for a path. Only the dynamic draft preview route may call this. */
+export function loadDraftDocForPath(pathname: string): Promise<CmsDoc | null> {
+  return withCMS((payload) => findDraftDocumentForPath(payload, pathname), null);
 }
 
 export function cmsOnlyDocIsRenderable(doc: CmsDoc | null): doc is CmsDoc {

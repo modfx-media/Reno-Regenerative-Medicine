@@ -504,6 +504,8 @@ test("the layout route never swaps a designed page for the generic article", () 
   for (const file of pages) {
     const source = readFileSync(file, "utf8");
     const rel = path.relative(siteRoot, file);
+    // Draft preview is dynamic and renders the draft document itself. It is not a public designed page.
+    if (rel.startsWith(`next${path.sep}draft${path.sep}`)) continue;
     if (rel === "[...path]/page.tsx") {
       assert.match(source, /CmsOnlyPage/);
       assert.match(source, /cmsOnlyMetadata/);

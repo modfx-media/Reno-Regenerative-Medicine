@@ -1,3 +1,7 @@
+import { withCmsSchema } from "@/lib/cms/schema-overlay";
+
+export const revalidate = 3600;
+
 import type { Metadata } from "next";
 import Header from "../components/Header";
 import Footer from "../components/Footer";
@@ -29,7 +33,7 @@ const SECTIONS: { id: string; label: string }[] = [
   { id: "changes", label: "Changes to This Notice" },
 ];
 
-export default function Page() {
+function Page() {
   return (
     <>
       <Header />
@@ -581,3 +585,5 @@ function Bullets({ items }: { items: string[] }) {
     </ul>
   );
 }
+
+export default withCmsSchema("/privacy-policy/", Page);

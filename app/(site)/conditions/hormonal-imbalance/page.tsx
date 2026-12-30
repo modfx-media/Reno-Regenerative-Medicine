@@ -1,3 +1,7 @@
+import { withCmsSchema } from "@/lib/cms/schema-overlay";
+
+export const revalidate = 3600;
+
 import Link from "next/link";
 import type { Metadata } from "next";
 import Header from "../../components/Header";
@@ -33,7 +37,7 @@ const STEPS: { step: string; title: string; copy: string }[] = [
   { step: "03", title: "Ongoing Monitoring", copy: "Regular rechecks and dose adjustments keep you balanced as your body responds." },
 ];
 
-export default function Page() {
+function Page() {
   return (
     <>
       <Header />
@@ -175,3 +179,5 @@ export default function Page() {
     </>
   );
 }
+
+export default withCmsSchema("/conditions/hormonal-imbalance/", Page);

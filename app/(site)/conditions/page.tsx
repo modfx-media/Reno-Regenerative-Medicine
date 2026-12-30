@@ -1,3 +1,7 @@
+import { withCmsSchema } from "@/lib/cms/schema-overlay";
+
+export const revalidate = 3600;
+
 import type { Metadata } from "next";
 import Header from "../components/Header";
 import Footer from "../components/Footer";
@@ -16,7 +20,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }));
 }
 
-export default function ConditionsPage() {
+function ConditionsPage() {
   return (
     <>
       <Header />
@@ -39,3 +43,5 @@ export default function ConditionsPage() {
     </>
   );
 }
+
+export default withCmsSchema("/conditions/", ConditionsPage);
